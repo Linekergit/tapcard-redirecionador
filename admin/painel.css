@@ -220,3 +220,34 @@
 .campo-cliente-etiqueta:focus {
   border-color: #4285F4;
 }
+
+#etiquetas-cliente {
+  margin-top: 20px;
+  padding: 18px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 10px;
+}
+
+#etiquetas-cliente h3 {
+  margin-top: 0;
+  color: #fff;
+}
+
+#etiquetas-cliente table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#etiquetas-cliente th,
+#etiquetas-cliente td {
+  padding: 12px;
+  border-bottom: 1px solid #333;
+  text-align: left;
+  color: #fff;
+  word-break: break-word;
+}
+
+#etiquetas-cliente th {
+  color: #aaa;
+}
