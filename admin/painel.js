@@ -27,6 +27,7 @@ const clienteObservacoes = document.getElementById("cliente-observacoes");
 const botaoCadastrarCliente = document.getElementById("botao-cadastrar-cliente");
 const resultadoCliente = document.getElementById("resultado-cliente");
 const listaClientes = document.getElementById("lista-clientes");
+const etiquetasCliente = document.getElementById("etiquetas-cliente");
 let clienteEditandoId = null;
 
 // Volta para a tela de login
@@ -646,6 +647,56 @@ formCliente.addEventListener("submit", async event => {
   }
 });
 
+// Carrega as etiquetas vinculadas ao cliente
+async function carregarEtiquetasCliente(clienteId) {
+  etiquetasCliente.innerHTML = "<p>Carregando etiquetas...</p>";
+
+  const { data: etiquetas, error } = await db
+    .from("tags")
+    .select("code, status, destination_url")
+    .eq("customer_id", clienteId)
+    .order("code", { ascending: true });
+
+  if (error) {
+    console.error("Erro ao carregar etiquetas:", error);
+    etiquetasCliente.innerHTML = "<p>Não foi possível carregar as etiquetas.</p>";
+    return;
+  }
+
+  if (!etiquetas || etiquetas.length === 0) {
+    etiquetasCliente.innerHTML = "<p>Este cliente ainda não possui etiquetas vinculadas.</p>";
+    return;
+  }
+
+  etiquetasCliente.innerHTML = `
+    <h3>Etiquetas deste cliente</h3>
+
+    <div class="tabela-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Status</th>
+            <th>Destino</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${etiquetas.map(etiqueta => `
+            <tr>
+              <td>${escaparHTML(etiqueta.code)}</td>
+              <td>${escaparHTML(etiqueta.status)}</td>
+              <td>${etiqueta.destination_url
+                ? escaparHTML(etiqueta.destination_url)
+                : "Não configurado"}
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
 
 // Editar cliente cadastrado
 listaClientes.addEventListener("click", async event => {
@@ -655,6 +706,8 @@ listaClientes.addEventListener("click", async event => {
 
   const clienteId = botao.dataset.id;
   clienteEditandoId = clienteId;
+  etiquetasCliente.innerHTML = "<p>Carregando etiquetas...</p>";
+carregarEtiquetasCliente(clienteId);
 
   const { data: cliente, error } = await db
     .from("customers")
